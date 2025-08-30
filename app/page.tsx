@@ -1,103 +1,192 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
 
 export default function Home() {
-  return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const [age, setAge] = useState("");
+  const [height, setHeight] = useState("");
+  const [weight, setWeight] = useState("");
+  const [goal, setGoal] = useState("");
+  const [plan, setPlan] = useState("");
+  const [loading, setLoading] = useState(false);
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setLoading(true);
+    setPlan("");
+
+    const res = await fetch("/api/diet", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ age, height, weight, goal }),
+    });
+
+    const data = await res.json();
+    setPlan(data.plan);
+    setLoading(false);
+  }
+
+  return (
+    <div
+      style={{
+        fontFamily: "Poppins, Arial, sans-serif",
+        minHeight: "100vh",
+        background: "black",
+        display: "flex",
+        justifyContent: "center",
+        alignItems: "center",
+        padding: "20px",
+      }}
+    >
+      <div
+        style={{
+          width: "100%",
+          maxWidth: "600px",
+          background: "#111",
+          borderRadius: "18px",
+          boxShadow: "0 0 25px rgba(0,255,180,0.3)",
+          padding: "35px",
+          color: "white",
+        }}
+      >
+        <h1
+          style={{
+            textAlign: "center",
+            marginBottom: "25px",
+            fontSize: "28px",
+            background: "linear-gradient(90deg, #00ffcc, #ff00cc)",
+            WebkitBackgroundClip: "text",
+            WebkitTextFillColor: "transparent",
+          }}
+        >
+          🥗 Personalized Diet Planner
+        </h1>
+
+        <form
+          onSubmit={handleSubmit}
+          style={{ display: "flex", flexDirection: "column", gap: "15px" }}
+        >
+          <input
+            type="number"
+            placeholder="Age"
+            value={age}
+            onChange={(e) => setAge(e.target.value)}
+            required
+            style={{
+              padding: "14px",
+              border: "1px solid #444",
+              borderRadius: "12px",
+              fontSize: "16px",
+              background: "#1a1a1a",
+              color: "white",
+              outline: "none",
+            }}
+          />
+
+          <input
+            type="number"
+            placeholder="Height (cm)"
+            value={height}
+            onChange={(e) => setHeight(e.target.value)}
+            required
+            style={{
+              padding: "14px",
+              border: "1px solid #444",
+              borderRadius: "12px",
+              fontSize: "16px",
+              background: "#1a1a1a",
+              color: "white",
+              outline: "none",
+            }}
+          />
+
+          <input
+            type="number"
+            placeholder="Weight (kg)"
+            value={weight}
+            onChange={(e) => setWeight(e.target.value)}
+            required
+            style={{
+              padding: "14px",
+              border: "1px solid #444",
+              borderRadius: "12px",
+              fontSize: "16px",
+              background: "#1a1a1a",
+              color: "white",
+              outline: "none",
+            }}
+          />
+
+          <input
+            type="text"
+            placeholder="Goal (e.g. Lose weight, Gain muscle)"
+            value={goal}
+            onChange={(e) => setGoal(e.target.value)}
+            required
+            style={{
+              padding: "14px",
+              border: "1px solid #444",
+              borderRadius: "12px",
+              fontSize: "16px",
+              background: "#1a1a1a",
+              color: "white",
+              outline: "none",
+            }}
+          />
+
+          <button
+            type="submit"
+            disabled={loading}
+            style={{
+              padding: "15px",
+              fontSize: "16px",
+              border: "none",
+              borderRadius: "14px",
+              background: loading
+                ? "linear-gradient(90deg, #555, #777)"
+                : "linear-gradient(90deg, #00ffcc, #ff00cc)",
+              color: "white",
+              fontWeight: "bold",
+              cursor: loading ? "not-allowed" : "pointer",
+              transition: "transform 0.2s, box-shadow 0.2s",
+              boxShadow: loading
+                ? "none"
+                : "0 0 15px rgba(0,255,200,0.6), 0 0 25px rgba(255,0,200,0.4)",
+            }}
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            {loading ? "⚡ Generating..." : "✨ Get My Diet Plan"}
+          </button>
+        </form>
+
+        {plan && (
+          <div
+            style={{
+              marginTop: "25px",
+              padding: "20px",
+              background: "#1e1e1e",
+              borderRadius: "14px",
+              border: "1px solid #333",
+              whiteSpace: "pre-wrap",
+              lineHeight: "1.6",
+              color: "#e0e0e0",
+              boxShadow: "0 0 15px rgba(0,255,180,0.3)",
+            }}
           >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+            <h2
+              style={{
+                marginBottom: "12px",
+                fontSize: "20px",
+                background: "linear-gradient(90deg, #ff9a9e, #fad0c4)",
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+              }}
+            >
+              📋 Your Diet Plan
+            </h2>
+            {plan}
+          </div>
+        )}
+      </div>
     </div>
   );
 }
